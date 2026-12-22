@@ -1,5 +1,5 @@
 // Draws a blueprint, lists its flows and controls, and saves them. The words and the places are in blueprints.js.
-/* global FRAMEWORKS, CONTROLS, BLUEPRINTS, FILES */
+/* global FRAMEWORKS, CONTROLS, BLUEPRINTS, FILES, seat */
 (() => {
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -65,17 +65,20 @@
     document.querySelectorAll('#tabs button').forEach((b) => { b.hidden = !!found.length && !found.some((x) => x.id === b.dataset.id); });
     $('found').textContent = !query ? '' : found.length ? `In ${found.length} of the ${BLUEPRINTS.length} blueprints` : 'In none of the blueprints';
     if (!found.length) { query = ''; draw(); } else if (found.includes(now)) show(now.id); else show(found[0].id);
+    const x = query ? seat(now, query) : null; if (x !== null) centre(x);
   }
   $('tabs').innerHTML = BLUEPRINTS.map((b) => `<button type="button" data-id="${b.id}">${esc(b.name)}</button>`).join('');
   $('tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { show(b.dataset.id); history.replaceState(null, '', '#' + b.dataset.id); } });
   $('find').addEventListener('input', find);
   function mark(n) { chosen = n; document.querySelectorAll('#flows button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.no === n))); draw(); }
+  // on a narrow screen only a part of the sheet is seen, so what was asked for is moved to the middle
+  function centre(x) { const s = $('sheet'); s.scrollLeft = x * s.scrollWidth / 1200 - s.clientWidth / 2; }
   // a flow chosen in the list is brought into view on the drawing above it
   function reveal() {
     const s = $('sheet'), c = s.querySelector(`[data-flow="${chosen}"] circle`), box = s.getBoundingClientRect();
     if (!c) return;
     if (box.top < 0 || box.bottom > innerHeight) s.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    s.scrollLeft = c.getAttribute('cx') * s.scrollWidth / 1200 - s.clientWidth / 2;
+    centre(+c.getAttribute('cx'));
   }
   $('flows').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { mark(chosen === +b.dataset.no ? 0 : +b.dataset.no); reveal(); } });
   $('sheet').addEventListener('click', (e) => { const g = e.target.closest('[data-flow]'); mark(g && chosen !== +g.dataset.flow ? +g.dataset.flow : 0); });

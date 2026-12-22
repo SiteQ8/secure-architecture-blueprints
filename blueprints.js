@@ -232,4 +232,11 @@ Until step 6 the old master key still works. Stop, go back to it, and leave fail
 ` },
 };
 
-if (typeof module !== 'undefined') module.exports = { FRAMEWORKS, CONTROLS, BLUEPRINTS, FILES };
+// Where a search lands on the sheet: the middle of the first component with that word in its name, or of the first flow that carries it.
+function seat(b, word) {
+  const has = (s) => s.toLowerCase().includes(word.toLowerCase()), at = (id) => b.nodes.find((n) => n.id === id).x;
+  const n = b.nodes.find((x) => has(x.label)), f = b.flows.find((x) => has(x.slice(2).join(' ')));
+  return n ? n.x : f ? (at(f[0]) + at(f[1])) / 2 : null;
+}
+
+if (typeof module !== 'undefined') module.exports = { FRAMEWORKS, CONTROLS, BLUEPRINTS, FILES, seat };

@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { FRAMEWORKS, CONTROLS, BLUEPRINTS, FILES } = require('../blueprints.js');
+const { FRAMEWORKS, CONTROLS, BLUEPRINTS, FILES, seat } = require('../blueprints.js');
 const root = path.join(__dirname, '..');
 
 test('every node stands inside its zone', () => {
@@ -39,4 +39,11 @@ test('the README carries the same clauses', () => {
   const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
   for (const b of BLUEPRINTS) assert.ok(readme.includes(`**${b.name}**`), b.name);
   for (const c of CONTROLS) assert.ok(readme.includes(`| ${c.name} | ${FRAMEWORKS.map(([k]) => c[k]).join(' | ')} |`), c.name);
+});
+
+test('a search lands on a component, or on the flow that carries the word', () => {
+  const of = (id) => BLUEPRINTS.find((b) => b.id === id), x = (id, n) => of(id).nodes.find((o) => o.id === n).x;
+  assert.equal(seat(of('payments'), 'hsm'), x('payments', 'hsm'));
+  assert.equal(seat(of('ot'), 'Modbus'), (x('ot', 'scada') + x('ot', 'plc')) / 2);
+  assert.equal(seat(of('banking'), 'Kafka'), null);
 });
