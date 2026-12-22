@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secure Architecture Blueprints</title>
+<meta name="description" content="Four reference architectures to start a design from: a bank, an industrial site, a cloud service and a payment platform, each with its zones, flows and controls.">
+<meta name="author" content="Ali AlEnezi">
+<link rel="icon" type="image/svg+xml" href="about/mark.svg">
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#"><img src="about/mark.svg" width="40" height="40" alt=""><span><span class="long">Secure Architecture </span>Blueprints</span></a>
+    <nav class="links" aria-label="This page">
+      <a class="here" href="#controls">Controls</a>
+      <a href="https://github.com/SiteQ8/secure-architecture-blueprints">GitHub</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <section class="intro">
+    <div>
+      <h1>Four designs to start from</h1>
+      <p>A bank, an industrial site, a cloud service and a payment platform. Each shows its zones, every flow between them, and where the controls sit.</p>
+    </div>
+    <div class="find">
+      <label for="find">Find a component, a protocol or a framework</label>
+      <input type="search" id="find" autocomplete="off" spellcheck="false">
+      <output id="found" for="find"></output>
+    </div>
+  </section>
+
+  <div class="tabs" id="tabs" role="group" aria-label="Choose a blueprint"></div>
+  <section class="about" aria-label="The blueprint">
+    <p class="text" id="text"></p>
+    <dl>
+      <div><dt>Sector</dt><dd id="sector"></dd></div>
+      <div><dt>Measured by</dt><dd id="measured"></dd></div>
+    </dl>
+  </section>
+  <div class="sheet" id="sheet"></div>
+  <div class="save">
+    <button type="button" class="btn" id="save-drawing">Save the drawing</button>
+    <button type="button" class="btn" id="save-text">Save it as text</button>
+  </div>
+
+  <div class="pair">
+    <section>
+      <h2>The flows</h2>
+      <table class="flows">
+        <thead><tr><th scope="col" class="no">No.</th><th scope="col">From and to</th><th scope="col">Protocol</th></tr></thead>
+        <tbody id="flows"></tbody>
+      </table>
+    </section>
+    <section>
+      <h2>Where the controls sit</h2>
+      <dl class="where" id="where"></dl>
+      <p class="missing"><b>Not in the drawing.</b> <span id="missing"></span></p>
+    </section>
+  </div>
+  <section class="files" id="files">
+    <h2>Files to begin with</h2>
+    <div id="file-list"></div>
+  </section>
+
+  <section class="part" id="controls">
+    <h2>The controls and their clauses</h2>
+    <p>Five controls carry these designs. The numbers point to where each framework asks for them. Check the edition your assessor uses before you quote one.</p>
+    <table class="map">
+      <thead><tr id="map-head"></tr></thead>
+      <tbody id="map"></tbody>
+    </table>
+  </section>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <p>The organisations are made up. A blueprint is where a design begins, and it certifies nothing.</p>
+    <p>By <a href="https://3li.info" rel="author">Ali AlEnezi</a>, under the MIT licence.</p>
+  </div>
+</footer>
+<script src="blueprints.js"></script>
+<script src="studio.js"></script>
+</body>
+</html>
