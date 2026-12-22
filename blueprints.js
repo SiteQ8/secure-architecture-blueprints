@@ -9,11 +9,11 @@ const FRAMEWORKS = [
 ];
 
 const CONTROLS = [
-  { id: 'CTL-ID-01', name: 'Second factor', ask: 'Every administrator signs in with a second factor, and so does anyone before a high risk operation.', nist: 'IA-2', iso: 'A.8.5', soc2: 'CC6.1, CC6.6', pci: '8.4', iec: 'SR 1.1' },
+  { id: 'CTL-ID-01', name: 'Second factor', ask: 'Every administrator signs in with a second factor, and so does anyone before a high risk operation.', nist: 'IA-2(1), IA-2(2)', iso: 'A.8.5', soc2: 'CC6.1, CC6.6', pci: '8.4', iec: 'SR 1.1 RE 2' },
   { id: 'CTL-NET-01', name: 'Segmentation', ask: 'A workload can reach only what it needs, and the network enforces it.', nist: 'SC-7', iso: 'A.8.22', soc2: 'CC6.1, CC6.6', pci: '1.3, 1.4', iec: 'SR 5.1, SR 5.2' },
-  { id: 'CTL-DAT-01', name: 'Encryption at rest', ask: 'Sensitive data is encrypted where it is stored, with AES-256 or its equal.', nist: 'SC-28', iso: 'A.8.24', soc2: 'CC6.1', pci: '3.5', iec: 'SR 4.1' },
-  { id: 'CTL-DAT-02', name: 'Encryption in transit', ask: 'Data that crosses a network you do not control travels over TLS 1.2 or later.', nist: 'SC-8', iso: 'A.8.24', soc2: 'CC6.7', pci: '4.2', iec: 'SR 3.1, SR 4.1' },
-  { id: 'CTL-LOG-01', name: 'Central audit log', ask: 'Security events go to one place where nobody can change them.', nist: 'AU-2, AU-9', iso: 'A.8.15', soc2: 'CC7.2', pci: '10.2, 10.3', iec: 'SR 2.8, SR 3.9' },
+  { id: 'CTL-DAT-01', name: 'Encryption at rest', ask: 'Sensitive data is encrypted where it is stored, with AES-256 or its equal.', nist: 'SC-28(1)', iso: 'A.8.24', soc2: 'CC6.1', pci: '3.5', iec: 'SR 4.1' },
+  { id: 'CTL-DAT-02', name: 'Encryption in transit', ask: 'Data that crosses a network you do not control travels over TLS 1.2 or later.', nist: 'SC-8(1)', iso: 'A.8.24', soc2: 'CC6.7', pci: '4.2', iec: 'SR 3.1, SR 4.1' },
+  { id: 'CTL-LOG-01', name: 'Central audit log', ask: 'Security events go to one place where nobody can change them.', nist: 'AU-2, AU-6(4), AU-9', iso: 'A.8.15', soc2: 'CC7.2', pci: '10.2, 10.3', iec: 'SR 2.8 RE 1, SR 3.9' },
 ];
 
 const BLUEPRINTS = [
@@ -151,9 +151,10 @@ const BLUEPRINTS = [
 
 // The same text as in the files folder, so the page works when it is opened from a disk. The test compares the two.
 const FILES = {
-  'api-gateway.tf': { kind: 'Terraform', text: 'The API that the channels call: one origin, and a token on every call.', body: `# The way in for the mobile and web channels.
+  'api-gateway.tf': { kind: 'Terraform', text: 'The API that the channels call: one web origin, and the identity provider whose tokens it accepts.', body: `# The way in for the mobile and web channels.
 # AWS WAF does not attach to an HTTP API, so CloudFront with the web ACL stands in front of it,
-# and the default address of the API is switched off so nobody can walk around the filter.
+# and the default address of the API is switched off. Your own domain for the API can still be called
+# directly, so let CloudFront add a secret header, and refuse a call that comes without it.
 
 resource "aws_apigatewayv2_api" "banking" {
   name                         = "banking-core-api"
@@ -168,7 +169,7 @@ resource "aws_apigatewayv2_api" "banking" {
   }
 }
 
-# Every call carries a token from the identity provider.
+# The identity provider whose tokens are accepted. A route that does not name this authorizer is open to everyone.
 resource "aws_apigatewayv2_authorizer" "oidc" {
   api_id           = aws_apigatewayv2_api.banking.id
   name             = "identity-provider"

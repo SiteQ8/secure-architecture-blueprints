@@ -45,11 +45,11 @@ Five controls carry these designs. The page says where each one sits in each blu
 
 | Control | NIST SP 800-53 Rev. 5 | ISO/IEC 27001:2022 | SOC 2 criteria | PCI DSS 4.0.1 | IEC 62443-3-3 |
 |---|---|---|---|---|---|
-| Second factor | IA-2 | A.8.5 | CC6.1, CC6.6 | 8.4 | SR 1.1 |
+| Second factor | IA-2(1), IA-2(2) | A.8.5 | CC6.1, CC6.6 | 8.4 | SR 1.1 RE 2 |
 | Segmentation | SC-7 | A.8.22 | CC6.1, CC6.6 | 1.3, 1.4 | SR 5.1, SR 5.2 |
-| Encryption at rest | SC-28 | A.8.24 | CC6.1 | 3.5 | SR 4.1 |
-| Encryption in transit | SC-8 | A.8.24 | CC6.7 | 4.2 | SR 3.1, SR 4.1 |
-| Central audit log | AU-2, AU-9 | A.8.15 | CC7.2 | 10.2, 10.3 | SR 2.8, SR 3.9 |
+| Encryption at rest | SC-28(1) | A.8.24 | CC6.1 | 3.5 | SR 4.1 |
+| Encryption in transit | SC-8(1) | A.8.24 | CC6.7 | 4.2 | SR 3.1, SR 4.1 |
+| Central audit log | AU-2, AU-6(4), AU-9 | A.8.15 | CC7.2 | 10.2, 10.3 | SR 2.8 RE 1, SR 3.9 |
 
 ## Add a blueprint or change one
 

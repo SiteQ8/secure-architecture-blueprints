@@ -1,6 +1,7 @@
 # The way in for the mobile and web channels.
 # AWS WAF does not attach to an HTTP API, so CloudFront with the web ACL stands in front of it,
-# and the default address of the API is switched off so nobody can walk around the filter.
+# and the default address of the API is switched off. Your own domain for the API can still be called
+# directly, so let CloudFront add a secret header, and refuse a call that comes without it.
 
 resource "aws_apigatewayv2_api" "banking" {
   name                         = "banking-core-api"
@@ -15,7 +16,7 @@ resource "aws_apigatewayv2_api" "banking" {
   }
 }
 
-# Every call carries a token from the identity provider.
+# The identity provider whose tokens are accepted. A route that does not name this authorizer is open to everyone.
 resource "aws_apigatewayv2_authorizer" "oidc" {
   api_id           = aws_apigatewayv2_api.banking.id
   name             = "identity-provider"
