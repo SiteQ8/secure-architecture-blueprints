@@ -9,7 +9,7 @@ const FRAMEWORKS = [
 ];
 
 const CONTROLS = [
-  { id: 'CTL-ID-01', name: 'Second factor', ask: 'Every administrator signs in with a second factor, and so does anyone before a high risk operation.', nist: 'IA-2(1), IA-2(2)', iso: 'A.8.5', soc2: 'CC6.1, CC6.6', pci: '8.4', iec: 'SR 1.1 RE 2' },
+  { id: 'CTL-ID-01', name: 'Second factor', ask: 'Every administrator signs in with a second factor, and so does anyone before a high-risk operation.', nist: 'IA-2(1), IA-2(2)', iso: 'A.8.5', soc2: 'CC6.1, CC6.6', pci: '8.4', iec: 'SR 1.1 RE 2' },
   { id: 'CTL-NET-01', name: 'Segmentation', ask: 'A workload can reach only what it needs, and the network enforces it.', nist: 'SC-7', iso: 'A.8.22', soc2: 'CC6.1, CC6.6', pci: '1.3, 1.4', iec: 'SR 5.1, SR 5.2' },
   { id: 'CTL-DAT-01', name: 'Encryption at rest', ask: 'Sensitive data is encrypted where it is stored, with AES-256 or its equal.', nist: 'SC-28(1)', iso: 'A.8.24', soc2: 'CC6.1', pci: '3.5', iec: 'SR 4.1' },
   { id: 'CTL-DAT-02', name: 'Encryption in transit', ask: 'Data that crosses a network you do not control travels over TLS 1.2 or later.', nist: 'SC-8(1)', iso: 'A.8.24', soc2: 'CC6.7', pci: '4.2', iec: 'SR 3.1, SR 4.1' },
@@ -37,7 +37,7 @@ const BLUEPRINTS = [
     ],
     flows: [
       ['client', 'waf', 'TLS 1.3', 'Requests from the apps, over HTTPS'],
-      ['client', 'idp', 'TLS 1.3', 'Sign in, over OpenID Connect'],
+      ['client', 'idp', 'TLS 1.3', 'Sign-in, over OpenID Connect'],
       ['waf', 'accounts', 'mTLS', 'Calls to the account service'],
       ['waf', 'transactions', 'mTLS', 'Calls to the transaction service'],
       ['accounts', 'ledger', 'mTLS', 'Queries, in SQL'],
@@ -117,10 +117,10 @@ const BLUEPRINTS = [
   },
   {
     id: 'payments', name: 'Payment platform', sector: 'Fintech', measured: ['PCI DSS'], tags: ['HSM', 'Kafka', 'events', 'cards'],
-    text: 'Card payments at a high rate. The card number stops at the tokenization API, and everything after it works with a token, so few systems ever hold card data.',
+    text: 'Card payments at a high rate. The card number stops at the tokenization API and the HSM behind it, and everything after them works with a token, so few systems ever hold card data.',
     zones: [
       { id: 'ext', name: 'Merchants', text: 'Outside', x: 36, y: 28, w: 240, h: 414, out: true },
-      { id: 'ingress', name: 'Payment ingress', text: 'The last to see a card number', x: 332, y: 28, w: 240, h: 414 },
+      { id: 'ingress', name: 'Payment ingress', text: 'Where the card number stops', x: 332, y: 28, w: 240, h: 414 },
       { id: 'crypto', name: 'Crypto boundary', text: 'Keys never leave it', x: 628, y: 28, w: 536, h: 190 },
       { id: 'core', name: 'Core processing', text: 'Works with tokens', x: 628, y: 252, w: 536, h: 190 },
     ],

@@ -70,7 +70,14 @@
   $('tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { show(b.dataset.id); history.replaceState(null, '', '#' + b.dataset.id); } });
   $('find').addEventListener('input', find);
   function mark(n) { chosen = n; document.querySelectorAll('#flows button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.no === n))); draw(); }
-  $('flows').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) mark(chosen === +b.dataset.no ? 0 : +b.dataset.no); });
+  // a flow chosen in the list is brought into view on the drawing above it
+  function reveal() {
+    const s = $('sheet'), c = s.querySelector(`[data-flow="${chosen}"] circle`), box = s.getBoundingClientRect();
+    if (!c) return;
+    if (box.top < 0 || box.bottom > innerHeight) s.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    s.scrollLeft = c.getAttribute('cx') * s.scrollWidth / 1200 - s.clientWidth / 2;
+  }
+  $('flows').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { mark(chosen === +b.dataset.no ? 0 : +b.dataset.no); reveal(); } });
   $('sheet').addEventListener('click', (e) => { const g = e.target.closest('[data-flow]'); mark(g && chosen !== +g.dataset.flow ? +g.dataset.flow : 0); });
   $('map').innerHTML = CONTROLS.map((c) => `<tr><th scope="row">${esc(c.name)}<small>${esc(c.ask)}</small></th>${FRAMEWORKS.map(([k, n]) => `<td data-of="${esc(n)}">${esc(c[k])}</td>`).join('')}</tr>`).join('');
   $('map-head').innerHTML = '<th scope="col">Control</th>' + FRAMEWORKS.map(([, n]) => `<th scope="col">${esc(n)}</th>`).join('');
