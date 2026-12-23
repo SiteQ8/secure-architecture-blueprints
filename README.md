@@ -1,17 +1,14 @@
-<!-- logo -->
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="about/logo-dark.svg">
-    <img src="about/logo.svg" height="84" alt="Secure Architecture Blueprints">
-  </picture>
-</p>
-<!-- /logo -->
+# <img src="about/mark.svg" width="36" height="36" alt="" align="center"> Secure Architecture Blueprints
 
-# Secure Architecture Blueprints
+<!-- film -->
+![Ten seconds of the blueprints: a search for HSM finds the payment platform, and its first three flows are followed one by one on the drawing](about/flow.gif)
+
+Start your design from a bank, a plant or a payment platform drawn with its controls.
+
+**[How it works](https://github.3li.info/secure-architecture-blueprints/)** | [بالعربية](#بالعربية)
+<!-- /film -->
 
 Four reference architectures to start a design from: a bank, an industrial site, a cloud service and a payment platform. Each shows its zones, every flow between them, where the controls sit, and what the drawing leaves out.
-
-![The banking blueprint: four zones from the internet to the data, with seven numbered flows between their components](screenshot.png)
 
 ## Open it
 
@@ -76,39 +73,31 @@ These are starting points. The organisations are made up, the files are examples
 | To see why a control matters, step by step | [Security Architecture Motion Lab](https://github.com/SiteQ8/security-architecture-motion-lab) |
 
 <!-- about -->
-## The author and the book
+## In my textbook
 
-<a href="https://cyberingulf.3li.info/"><img src="about/books-en.webp" width="360" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
+<a href="https://cyberingulf.3li.info/"><img src="about/books-en.webp" width="280" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
 
-Secure Architecture Blueprints is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
+The financial services chapter of my textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/), explains how tokens keep card numbers out of most systems, and the payment platform is that idea drawn. The plant stands on the levels of the chapter on critical infrastructure.
 
-Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). Each blueprint names what it leaves out. When one of those gaps is drawn, such as the way a vendor connects to a plant, the drawing goes into the chapter with a paragraph that explains it. It adds:
-
-- Five controls, with the clause that asks for each in ISO/IEC 27001:2022, PCI DSS 4.0.1 and three other frameworks (chapter 4, Laws, Regulations, and Standards)
-- The steps for changing the master key of a payment HSM, with three custodians and none of them holding the whole key (chapter 7, Cryptography and Trust Infrastructure)
-- An industrial site in the levels of the Purdue model, where no flow crosses two boundaries (chapter 14, Critical Infrastructure and Operational Technology)
-- The digital channels of an invented bank, with a number, a protocol and a purpose for every flow (chapter 17, Financial Services Security)
+Secure Architecture Blueprints is the work of [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait. [My other tools](https://github.3li.info/)
 
 <br clear="both">
 
 <div dir="rtl">
 
-## عن الأداة والكتاب
+## بالعربية
 
-<a href="https://gulfcyber.3li.info/"><img src="about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
+<!-- film-ar -->
+ابدأ تصميمك من بنك أو مصنع أو منصة دفع مرسومة بضوابطها.
 
-أربع معماريات مرجعية يبدأ منها تصميم نظام جديد، لبنك ومنشأة صناعية وخدمة سحابية ومنصة مدفوعات، وفي كل منها المناطق والتدفقات ومواضع الضوابط وما لم يدخل في الرسم.
+**[شرحها](https://github.3li.info/secure-architecture-blueprints/ar/)**
+<!-- /film-ar -->
 
-الأداة من إعداد [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
+<a href="https://gulfcyber.3li.info/"><img src="about/books-ar.webp" width="280" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
 
-تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
+في فصل المعمارية الأمنية من كتابي [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/) دراسة حالة عن بنك يطلق تطبيق هاتف، ومخطط البنك هنا هو الرسم الذي تبدأ به مراجعة مثلها، ومخطط المصنع يتبع مستويات نموذج بيردو كما شرحتها في فصل الأنظمة الصناعية.
 
-كل مخطط يذكر ما لم يرسم فيه، فإذا رسم أحد هذه النواقص، مثل طريق المورد إلى المنشأة الصناعية، انتقل الرسم إلى الفصل مع فقرة تشرحه.
-
-- خمسة ضوابط ورقم البند الذي يطلب كلا منها في ISO/IEC 27001:2022 وPCI DSS 4.0.1 وثلاثة أطر أخرى (الفصل 4، الحوكمة والسياسات والأطر والامتثال)
-- خطوات تغيير المفتاح الرئيسي في وحدة أمن العتاد (HSM)، بحضور ثلاثة من حملة المفاتيح لا يحمل أحدهم المفتاح كاملا (الفصل 5، التشفير)
-- معمارية منشأة صناعية بمستويات نموذج بيردو، لا يعبر فيها أي تدفق حدين متتاليين (الفصل 12، أمن الأنظمة الصناعية وإنترنت الأشياء)
-- معمارية القنوات الرقمية في بنك مختلق، لكل تدفق فيها رقم وبروتوكول وغرض (الفصل 13، المعمارية الأمنية)
+&rlm;Secure Architecture Blueprints من عمل [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات في الكويت، و[هذه بقية أدواتي](https://github.3li.info/ar/).
 
 <br clear="both">
 

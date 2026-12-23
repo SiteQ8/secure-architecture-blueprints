@@ -3,7 +3,7 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const H = 60, FONT = "Alexandria, 'Segoe UI', Arial, sans-serif";
+  const H = 60, FONT = "'IBM Plex Sans', 'Segoe UI', Arial, sans-serif";
   const ICONS = {
     server: '<rect x="3.5" y="4" width="17" height="6.5" rx="1.5"/><rect x="3.5" y="13.5" width="17" height="6.5" rx="1.5"/><path d="M7 7.25h.01M7 16.75h.01M11 7.25h6M11 16.75h6"/>',
     data: '<ellipse cx="12" cy="5.8" rx="7.5" ry="2.8"/><path d="M4.5 5.8v12.400C4.500 19.700 7.900 21 12 21s7.500-1.300 7.500-2.800V5.800M4.500 12c0 1.500 3.400 2.800 7.500 2.800s7.500-1.300 7.500-2.800"/>',
@@ -16,15 +16,30 @@
     code: '<path d="M8.500 7L3.500 12l5 5M15.500 7l5 5-5 5M13.500 4.500l-3 15"/>',
   };
   const pen = document.createElement('canvas').getContext('2d');
-  const wide = (text) => { pen.font = `600 15px ${FONT}`; return pen.measureText(text).width; };
+  const wide = (text) => { pen.font = `500 17px ${FONT}`; return pen.measureText(text).width; };
   const width = (n) => Math.max(150, Math.ceil(wide(n.label)) + 64);
   let now = BLUEPRINTS[0], chosen = 0, query = '';
   const node = (id) => now.nodes.find((n) => n.id === id);
 
-  /* ---------- the sheet: every colour is an attribute, so the saved file looks the same ---------- */
-  function rim(n, px, py) {
-    const dx = px - n.x, dy = py - n.y, k = Math.min(dx ? (width(n) / 2 + 5) / Math.abs(dx) : 9, dy ? (H / 2 + 5) / Math.abs(dy) : 9);
-    return [n.x + dx * k, n.y + dy * k];
+  /* ---------- the drawing: every colour is an attribute, so the saved file looks the same ---------- */
+  // A flow leaves the side that faces the other component and turns at right angles, in the space behind the first zone it leaves. Where several meet on one side they stand apart.
+  function routes() {
+    const ends = {}, list = now.flows.map(([a, b]) => ({ a: node(a), b: node(b), n: {} }));
+    const put = (n, side, other, flow, end) => (ends[n.id + side] = ends[n.id + side] || []).push({ n, side, key: side === 'l' || side === 'r' ? other.y : other.x, flow, end });
+    list.forEach((f) => {
+      f.flat = Math.abs(f.a.x - f.b.x) > 40; const on = f.flat ? f.b.x > f.a.x : f.b.y > f.a.y;
+      put(f.a, f.flat ? (on ? 'r' : 'l') : on ? 'b' : 't', f.b, f, 'p'); put(f.b, f.flat ? (on ? 'l' : 'r') : on ? 't' : 'b', f.a, f, 'q');
+    });
+    Object.values(ends).forEach((e) => e.sort((m, n) => m.key - n.key).forEach(({ n, side, flow, end }, i) => {
+      const d = (i - (e.length - 1) / 2) * 32, w = width(n) / 2; flow.n[end] = e.length;
+      flow[end] = side === 'l' ? [n.x - w, n.y + d] : side === 'r' ? [n.x + w, n.y + d] : [n.x + d, n.y + (side === 't' ? -H / 2 : H / 2)];
+    }));
+    return list.map(({ a, b, p, q, flat, n }) => {
+      const v = flat ? 1 : 0; if (Math.abs(p[v] - q[v]) < 34) { if (n.q === 1) q[v] = p[v]; else if (n.p === 1) p[v] = q[v]; }
+      if (Math.abs(p[v] - q[v]) < 1) return { d: `M${p}L${q}`, at: [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2] };
+      if (!flat) { const m = (p[1] + q[1]) / 2; return { d: `M${p}V${m}H${q[0]}V${q[1]}`, at: [(p[0] + q[0]) / 2, m] }; }
+      const z = now.zones.find((x) => x.id === a.zone), on = b.x > a.x ? 1 : -1, t = (on > 0 ? z.x + z.w : z.x) + on * 20; return { d: `M${p}H${t}V${q[1]}H${q[0]}`, at: [(t + q[0] - on * 13) / 2, q[1]] };
+    });
   }
   function sheet() {
     const words = (o) => Object.values(o).join(' ').toLowerCase().includes(query);
@@ -32,16 +47,13 @@
     const some = hits && hits.n.size + hits.f.size;
     const flowOn = (i) => (chosen ? i === chosen - 1 : !some || hits.f.has(i) || hits.n.has(now.flows[i][0]) || hits.n.has(now.flows[i][1]));
     const nodeOn = (n) => (chosen ? now.flows[chosen - 1].slice(0, 2).includes(n.id) : !some || hits.n.has(n.id) || now.flows.some((f, i) => hits.f.has(i) && f.slice(0, 2).includes(n.id)));
-    const zones = now.zones.map((z) => `<rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="6" fill="#ffffff" fill-opacity="${z.out ? 0 : .06}" stroke="#ffffff" stroke-opacity=".6" stroke-width="1.5"${z.out ? ' stroke-dasharray="7 6"' : ''}/><text x="${z.x + 18}" y="${z.y + 32}" font-size="16" font-weight="600" fill="#ffffff">${esc(z.name)}</text><text x="${z.x + 18}" y="${z.y + 53}" font-size="13.500" fill="#bcdcf6">${esc(z.text)}</text>`).join('');
-    const lines = now.flows.map(([a, b], i) => {
-      const p = rim(node(a), node(b).x, node(b).y), q = rim(node(b), node(a).x, node(a).y), x = (p[0] + q[0]) / 2, y = (p[1] + q[1]) / 2;
-      return `<g${flowOn(i) ? '' : ' class="dim"'} data-flow="${i + 1}"><path d="M${p}L${q}" fill="none" stroke="#9ad1ff" stroke-width="2.500" marker-end="url(#tip)"/><circle cx="${x}" cy="${y}" r="13" fill="#ffffff"/><text x="${x}" y="${y + 5}" font-size="14" font-weight="600" text-anchor="middle" fill="#12406b">${i + 1}</text></g>`;
-    }).join('');
+    const zones = now.zones.map((z) => `<rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" fill="${z.out ? 'none' : '#1f3a63'}" stroke="#b0c0d4" stroke-width="1.2"${z.out ? ' stroke-dasharray="6 5"' : ''}/><text x="${z.x + 18}" y="${z.y + 33}" font-size="18" font-weight="600" fill="#ffffff">${esc(z.name)}</text><text x="${z.x + 18}" y="${z.y + 55}" font-size="15.5" fill="#c3d0e0">${esc(z.text)}</text>`).join('');
+    const lines = routes().map(({ d, at: [x, y] }, i) => `<g${flowOn(i) ? '' : ' class="dim"'} data-flow="${i + 1}"><path d="${d}" fill="none" stroke="#ffffff" stroke-width="1.6" marker-end="url(#tip)"/><circle cx="${x}" cy="${y}" r="14" fill="#ffffff"/><text x="${x}" y="${y + 5.5}" font-size="16" font-weight="600" text-anchor="middle" fill="#13294b">${i + 1}</text></g>`).join('');
     const nodes = now.nodes.map((n) => {
       const w = width(n), x = n.x - w / 2;
-      return `<g${nodeOn(n) ? '' : ' class="dim"'}><rect x="${x}" y="${n.y - H / 2}" width="${w}" height="${H}" rx="6" fill="#0d3257" stroke="#ffffff" stroke-width="1.500"/><g transform="translate(${x + 14} ${n.y - 12})" fill="none" stroke="#9ad1ff" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round">${ICONS[n.icon]}</g><text x="${x + 50}" y="${n.y + 5}" font-size="15" font-weight="600" fill="#ffffff">${esc(n.label)}</text></g>`;
+      return `<g${nodeOn(n) ? '' : ' class="dim"'}><rect x="${x}" y="${n.y - H / 2}" width="${w}" height="${H}" fill="#0a1830" stroke="#ffffff" stroke-width="1.2"/><g transform="translate(${x + 14} ${n.y - 12})" fill="none" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">${ICONS[n.icon]}</g><text x="${x + 50}" y="${n.y + 6}" font-size="17" font-weight="500" fill="#ffffff">${esc(n.label)}</text></g>`;
     }).join('');
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 470" font-family="${FONT}" role="img" aria-label="${esc(now.name + ': ' + now.zones.map((z) => z.name).join(', ') + '. The flows are listed below.')}"><defs><marker id="tip" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M0 0L13 6L0 12Z" fill="#9ad1ff"/></marker></defs><rect width="1200" height="470" fill="#12406b"/>${zones}${lines}${nodes}</svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 470" font-family="${FONT}" role="img" aria-label="${esc(now.name + ': ' + now.zones.map((z) => z.name).join(', ') + '. The flows are listed below.')}"><defs><marker id="tip" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="12" refX="13" refY="6" orient="auto"><path d="M0 0L13 6L0 12Z" fill="#ffffff"/></marker></defs><rect width="1200" height="470" fill="#13294b"/>${zones}${lines}${nodes}</svg>`;
   }
   const draw = () => { $('sheet').innerHTML = sheet(); };
 
@@ -109,5 +121,5 @@
 
   const first = BLUEPRINTS.find((b) => b.id === location.hash.slice(1)) || BLUEPRINTS[0];
   show(first.id);
-  if (document.fonts) document.fonts.load("600 15px Alexandria").then(draw, () => {});
+  if (document.fonts) Promise.all(['400 16px', '500 17px', '600 18px'].map((f) => document.fonts.load(f + " 'IBM Plex Sans'"))).then(draw, () => {});
 })();
